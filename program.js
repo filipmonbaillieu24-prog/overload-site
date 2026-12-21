@@ -486,7 +486,7 @@
 
   /* ---------- 02 Six questions ---------- */
 
-  var SPLIT = { 1: 'Full body', 2: 'Full body, twice', 3: 'Push, pull, legs', 4: 'Upper, lower, twice', 5: 'Push, pull, legs, upper, arms', 6: 'Push, pull, legs, twice' };
+  var SPLIT = { 1: 'Full body', 2: 'Full body, twice', 3: 'Full body, three times', 4: 'Upper, lower, twice', 5: 'Push, pull, legs, upper, arms', 6: 'Push, pull, legs, twice' };
   var KITSUB = { Barbell: 'Bar and plates', Dumbbell: 'Fixed or adjustable', Cable: 'Stack and pulleys', Machine: 'Plate-loaded or selectorised', Bodyweight: 'Bars, rings, a bench' };
 
   var Q = [

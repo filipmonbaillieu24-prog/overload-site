@@ -9,7 +9,7 @@
 //
 // The rules, as decided:
 //
-//   Days a week pick the split by name: 1 full body, 2 full body twice, 3 push / pull / legs,
+//   Days a week pick the split by name: 1 full body, 2 full body twice, 3 full body three times,
 //   4 upper / lower twice, 5 push / pull / legs plus an upper and an arms-and-shoulders day,
 //   6 push / pull / legs twice.
 //   One template per training day, so the rotation on the Plans card has exactly as many rungs
@@ -264,14 +264,21 @@
   var SPLITS = {
     1: [['full', 0]],
     2: [['full', 0], ['full', 1]],
-    3: [['push', 0], ['pull', 0], ['legs', 0]],
+    // Full body three times, not push / pull / legs. On three days a three-way split trains each
+    // muscle once a week, and one session cannot hold what the app's own targets ask of a week:
+    // counted over every kit, level and length (21 December 2026), 14% of the muscles a
+    // push / pull / legs week aims at landed in range, against 48% for this. The two figures are
+    // not like for like - full body aims at eight groups where the split aims at fourteen, and
+    // side delts, rear delts and triceps have no lift of their own here - and Filip chose it
+    // knowing that. Push / pull / legs is still what five and six days are built from.
+    3: [['full', 0], ['full', 1], ['full', 2]],
     4: [['upper', 0], ['lower', 0], ['upper', 1], ['lower', 1]],
     5: [['push', 0], ['pull', 0], ['legs', 0], ['upper', 1], ['arms', 0]],
     6: [['push', 0], ['pull', 0], ['legs', 0], ['push', 1], ['pull', 1], ['legs', 1]],
   };
 
   var SPLIT_NAME = {
-    1: 'Full body', 2: 'Full body', 3: 'Push / Pull / Legs', 4: 'Upper / Lower',
+    1: 'Full body', 2: 'Full body', 3: 'Full body', 4: 'Upper / Lower',
     5: 'Push / Pull / Legs + Upper + Arms', 6: 'Push / Pull / Legs',
   };
 
