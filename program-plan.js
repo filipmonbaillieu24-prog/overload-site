@@ -25,7 +25,7 @@
 //   both the set count and the target reserve - first year one fewer set at RIR 3, a few years as
 //   written at RIR 2, experienced one more set at RIR 1.
 //
-//   Session length fills slots until the app's own arithmetic - three minutes a working set,
+//   Session length fills slots until the app's own arithmetic - 3.4 minutes a working set,
 //   rest included - reaches the time you have. Three slots is the floor whatever you answer,
 //   because two is not a session.
 //
@@ -372,7 +372,12 @@
 
   var MIN_SLOTS = 3;        // two lifts is not a session, whatever the clock says
   var MIN_SETS = 2;
-  var MIN_PER_SET = 3;      // the app's own arithmetic for the time a working set takes
+  // The app's own arithmetic for the time a working set takes, rest included:
+  // Engine.MINUTES_PER_WORKING_SET. It was 3 here until 21 December 2026, which is what the app
+  // used before it measured a real log and moved to 3.4 - so an hour asked for came out as
+  // twenty sets that the app itself then called 68 minutes. Filip's call that day: fill at the
+  // figure the app estimates with, here and in the app together.
+  var MIN_PER_SET = 3.4;
 
   /* ---------- the plan ---------- */
 

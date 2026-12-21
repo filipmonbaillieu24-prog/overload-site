@@ -140,7 +140,7 @@
 
   function nid(prefix, prog) { prog.seq = (prog.seq || 0) + 1; return prefix + prog.seq; }
 
-  function mins(items) { return Math.round(items.reduce(function (a, i) { return a + i.sets; }, 0) * 3); }
+  function mins(items) { return Math.round(items.reduce(function (a, i) { return a + i.sets; }, 0) * 3.4); }
 
   function restLabel(s) {
     if (s == null) return 'default rest';
@@ -496,7 +496,7 @@
       opts: EQUIP.map(function (e) { return [e, e, KITSUB[e]]; }) },
     { key: 'level', ask: 'How long have you been lifting?', why: 'Moves the set count and how close to failure it asks for.', min: 220, h: 124, big: 38,
       opts: [['new', 'First year', '3 reps in reserve, one set fewer'], ['some', 'A few years', '2 reps in reserve, as written'], ['long', 'Longer than that', '1 rep in reserve, one set more']] },
-    { key: 'minutes', ask: 'How long can a session be?', why: 'Lifts are added until three minutes a working set reaches your answer, the app’s own arithmetic. Three lifts go in whatever you say.', min: 130, h: 112, big: 56,
+    { key: 'minutes', ask: 'How long can a session be?', why: 'Lifts are added until 3.4 minutes a working set reaches your answer, the app’s own arithmetic. Three lifts go in whatever you say.', min: 130, h: 112, big: 56,
       opts: [[30, '30', 'minutes'], [45, '45', 'minutes'], [60, '60', 'minutes'], [75, '75', 'minutes'], [90, '90', 'minutes'], [120, '2', 'hours']] },
     { key: 'groups', groups: true, ask: 'More or less of anything?', why: 'Focus adds a lift in every session that trains it. Less keeps the lifts and takes a set off each. Skip takes them out, and the time goes to the rest.' },
     { key: 'weeks', ask: 'Should it run as a block?', why: 'A run of weeks that each ask for a little more, then a deload week. You can shape it week by week afterwards. Needs REGOL 1.9 or newer; without a block the program simply rotates.', min: 220, h: 118, big: 32,
