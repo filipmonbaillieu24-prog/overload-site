@@ -487,7 +487,7 @@
 
   /* ---------- 02 Six questions ---------- */
 
-  var SPLIT = { 1: 'Full body', 2: 'Full body, twice', 3: 'Full body, three times', 4: 'Upper, lower, twice', 5: 'Push, pull, legs, upper, arms', 6: 'Push, pull, legs, twice' };
+  var SPLIT = { 1: 'Full body', 2: 'Full body, twice', 3: 'Full body, three times', 4: 'Upper, lower, twice', 5: 'Push, pull, legs, upper, lower', 6: 'Push, pull, legs, twice' };
   var KITSUB = { Barbell: 'Bar and plates', Dumbbell: 'Fixed or adjustable', Cable: 'Stack and pulleys', Machine: 'Plate-loaded or selectorised', Bodyweight: 'Bars, rings, a bench' };
 
   var Q = [
@@ -495,8 +495,8 @@
       opts: [1, 2, 3, 4, 5, 6].map(function (n) { return [n, String(n), SPLIT[n]]; }) },
     { key: 'kit', multi: true, ask: 'What can you train with?', why: 'Every movement takes the first lift your kit allows. One that nothing you tick can do is left out rather than faked.', min: 180, h: 112, big: 34,
       opts: EQUIP.map(function (e) { return [e, e, KITSUB[e]]; }) },
-    { key: 'level', ask: 'How long have you been lifting?', why: 'Moves the set count and how close to failure it asks for.', min: 220, h: 124, big: 38,
-      opts: [['new', 'First year', '3 reps in reserve, one set fewer'], ['some', 'A few years', '2 reps in reserve, as written'], ['long', 'Longer than that', '1 rep in reserve, one set more']] },
+    { key: 'level', ask: 'How long have you been lifting?', why: 'How close to failure it asks for. A first year also gets fewer lifts, at 8 to 12 reps.', min: 220, h: 124, big: 38,
+      opts: [['new', 'First year', '3 reps in reserve, main lifts at 8 to 12'], ['some', 'A few years', '2 reps in reserve'], ['long', 'Longer than that', '1 rep in reserve']] },
     { key: 'minutes', ask: 'How long can a session be?', why: 'Lifts are added until 3.4 minutes a working set reaches your answer, the app’s own arithmetic. Three lifts go in whatever you say.', min: 130, h: 112, big: 56,
       opts: [[30, '30', 'minutes'], [45, '45', 'minutes'], [60, '60', 'minutes'], [75, '75', 'minutes'], [90, '90', 'minutes'], [120, '2', 'hours']] },
     { key: 'groups', groups: true, ask: 'More or less of anything?', why: 'Focus adds a lift in every session that trains it. Less keeps the lifts and takes a set off each. Skip takes them out, and the time goes to the rest.' },
