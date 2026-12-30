@@ -279,8 +279,11 @@
     // have it. The curl was moved out for a few hours on 30 December 2026 because the card read
     // the hamstrings high - which was the library paying them half a set for every squat, not the
     // week training them. Read right, a leg day without the curl leaves them at 6 a week.
+    // The calf raise is three sets and may take a fourth when the week has time over and the
+    // calves stand under their range: two leg days of three are 6 a week against 8 to 16
+    // (Filip, 31 December 2026). At an hour the rows fill the session and nothing changes.
     lower: T('Lower', ['legs', 'core'],
-      [['squat', 'P', 4, 4], ['hinge', 'S', 3, 4], ['splitsquat', 'S', 3, 4], ['hamcurl', 'I', 2, 3], ['calves', 'I', 3, 3], ['core', 'I', 2, 3]],
+      [['squat', 'P', 4, 4], ['hinge', 'S', 3, 4], ['splitsquat', 'S', 3, 4], ['hamcurl', 'I', 2, 3], ['calves', 'I', 3, 4], ['core', 'I', 2, 3]],
       [['quadext', 'I', 2, 3]]),
     // The main lift changes between the two days of a kind: the bench opens Push A and the
     // overhead press Push B; a row opens Pull A and a pull-up or pulldown Pull B.
@@ -300,7 +303,7 @@
       [['vpull', 'S', 4, 4], ['row', 'S', 3, 4], ['vpull', 'S', 3, 4], ['reardelt', 'I', 3, 4], ['shrug', 'I', 2, 3], ['biceps', 'I', 2, 3]],
       [['biceps', 'I', 2, 3]]),
     legs: T('Legs', ['legs', 'core'],
-      [['squat', 'P', 4, 4], ['hinge', 'S', 3, 4], ['legpress', 'S', 3, 4], ['hamcurl', 'I', 2, 3], ['calves', 'I', 3, 3], ['core', 'I', 2, 3]],
+      [['squat', 'P', 4, 4], ['hinge', 'S', 3, 4], ['legpress', 'S', 3, 4], ['hamcurl', 'I', 2, 3], ['calves', 'I', 3, 4], ['core', 'I', 2, 3]],
       [['quadext', 'I', 2, 3]]),
   };
 
