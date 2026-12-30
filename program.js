@@ -321,6 +321,7 @@
     S.prog = {
       name: pl.name, unit: (S.prog && S.prog.unit) || 'kg', block: pl.block,
       templates: pl.templates, lifts: pl.lifts, seq: pl.seq,
+      sessions: pl.sessions,       // how many days were answered; the set count is over that many
     };
     S.stage = 'edit'; S.col = 0;
     try { localStorage.setItem(DRAFT, JSON.stringify(S.prog)); } catch (e) {}

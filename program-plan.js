@@ -158,12 +158,20 @@
       ['Bench Dips', 'Bodyweight'],
       ['Dumbbell One-Arm Triceps Extension', 'Dumbbell'],
     ] },
+    // A curl and a triceps lift in turn, for every kind of equipment, so that the three
+    // full-body workouts do not all take a curl. They did until 30 December 2026: a full-body
+    // week had fifteen sets for the biceps and no lift for the triceps at all.
     arms: { area: 'arms', label: 'Arms', picks: [
       ['Barbell Curl', 'Barbell'],
+      ['Cable Pushdown (with Rope Attachment)', 'Cable'],
       ['Dumbbell Bicep Curl', 'Dumbbell'],
+      ['Barbell Lying Triceps Extension', 'Barbell'],
       ['Cable Curl', 'Cable'],
+      ['Dumbbell Lying Triceps Extension', 'Dumbbell'],
       ['Lever Preacher Curl', 'Machine'],
+      ['Dip Machine', 'Machine'],
       ['Bench Dips', 'Bodyweight'],
+      ['Biceps Pull-up', 'Bodyweight'],
     ] },
     shrug: { area: 'back', label: 'Shrug', picks: [
       ['Barbell Shrug', 'Barbell'],
@@ -356,7 +364,14 @@
    */
   function volume(plan) {
     var by = {}, aimed = {};
-    plan.templates.forEach(function (t) {
+    // The week as it is trained: the workouts taken in turn and round again, for as many
+    // sessions as the days answered. A plan can hold fewer workouts than days since 30 December
+    // 2026, when two that came out the same became one, and three sessions of two workouts are
+    // still three sessions' worth of sets.
+    var n = Math.max(plan.sessions || 0, plan.templates.length);
+    var week = [];
+    for (var w = 0; w < n && plan.templates.length; w++) week.push(plan.templates[w % plan.templates.length]);
+    week.forEach(function (t) {
       t.items.forEach(function (i) {
         var e = plan.lifts[i.exId];
         by[e.g] = (by[e.g] || 0) + i.sets;
@@ -466,6 +481,13 @@
         return ctx.kit[c[1]] && !usedHere[c[0] + '|' + c[1]] && ctx.byKey[c[0] + '|' + c[1]];
       });
       if (!free.length) { ctx.skipped[slot.label] = true; continue; }
+      // In the first year the vertical pull starts on what the kit has that is not a pull-up:
+      // the row opens on Pullups, and "4 x 6-12 pull-ups" is not a first workout. With nothing
+      // but a bar to hang from, pull-ups are still what there is. 30 December 2026.
+      if (slots[i][0] === 'vpull' && ctx.first) {
+        free = free.filter(function (c) { return c[1] !== 'Bodyweight'; })
+          .concat(free.filter(function (c) { return c[1] === 'Bodyweight'; }));
+      }
       var pick = free[Math.min(variant, free.length - 1)];
       var k = pick[0] + '|' + pick[1];
       usedHere[k] = true;
@@ -509,6 +531,7 @@
       kit: kit, avoid: avoid, less: less, byKey: byKey,
       focus: focus,
       level: LEVEL[a.level] || LEVEL.some,
+      first: a.level === 'new',
       cap: Math.floor((a.minutes || 60) / MIN_PER_SET),    // working sets the clock allows
       skipped: {},                                         // slot label -> nothing your kit can do
     };
@@ -545,7 +568,7 @@
       return TITLE[d[0]] + ' ' + String.fromCharCode(64 + nth[d[0]]);
     });
 
-    var out = { name: SPLIT_NAME[days], unit: a.unit || 'kg', block: null, templates: [], lifts: {}, seq: 0 };
+    var out = { name: SPLIT_NAME[days], unit: a.unit || 'kg', block: null, templates: [], lifts: {}, seq: 0, sessions: days };
     var exOf = {};                                   // name|equip -> exercise id, shared program-wide
     ctx.skipped = {};                                // the trial builds have had their say
 
@@ -564,6 +587,30 @@
       out.seq += 1;
       out.templates.push({ id: 't' + out.seq, name: names[i], items: items });
     });
+
+    // WORKOUTS THAT CAME OUT THE SAME ARE ONE WORKOUT. A and B differ by taking the next lift the
+    // kit allows for each movement, and a kit with one lift a movement has no next: with only
+    // dumbbells Full body B and C were the same eight lifts under two names. So the week keeps
+    // one of them and goes round (30 December 2026). Only in a split of one kind of workout, which
+    // is full body: there each different workout is kept once. A split of several kinds is left
+    // as it came out, because taking only Legs B out of Push, Pull, Legs twice would train legs
+    // half as often as push - and no equipment makes a whole second round that repeats the first
+    // (measured that day over every kit), so there is no round to cut either.
+    var kinds = picked.map(function (d) { return d[0]; });
+    var body = out.templates.map(function (t) { return JSON.stringify(t.items); });
+    var keep = [];
+    var oneKind = kinds.every(function (k) { return k === kinds[0]; });
+    body.forEach(function (b, i) { if (!oneKind || body.indexOf(b) === i) keep.push(i); });
+    if (keep.length < out.templates.length) {
+      var left = {}, seen = {};
+      keep.forEach(function (i) { left[kinds[i]] = (left[kinds[i]] || 0) + 1; });
+      out.templates = keep.map(function (i) {
+        var t = out.templates[i], k = kinds[i];
+        seen[k] = (seen[k] || 0) + 1;
+        t.name = left[k] === 1 ? TITLE[k] : TITLE[k] + ' ' + String.fromCharCode(64 + seen[k]);
+        return t;
+      });
+    }
 
     // The name has to describe what came out, not what was asked for.
     if (dropped.length) {
