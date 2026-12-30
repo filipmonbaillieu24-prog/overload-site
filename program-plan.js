@@ -105,6 +105,9 @@
       ['Dumbbell Romanian Deadlift', 'Dumbbell'],
       ['Cable Pull Through (with Rope)', 'Cable'],
       ['Lever Back Extension', 'Machine'],
+      // With only bodyweight the hinge was a glute-ham raise, which asks for a bench built for
+      // it or somebody to hold your ankles. A bridge on the floor asks for the floor. 30 Dec 2026.
+      ['Low Glute Bridge On Floor', 'Bodyweight'],
       ['Glute-ham Raise', 'Bodyweight'],
       ['Barbell Deadlift', 'Barbell'],
     ] },
@@ -189,6 +192,7 @@
     quadext: { area: 'legs', label: 'Quad extension', picks: [
       ['Lever Leg Extension', 'Machine'],
       ['Leg Extensions', 'Machine'],
+      ['Walking Lunge', 'Bodyweight'],              // before the sissy squat, for the same reason
       ['Sissy Squat', 'Bodyweight'],
       ['Single-Leg Leg Extension', 'Machine'],
     ] },
