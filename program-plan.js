@@ -366,16 +366,23 @@
    * Only the muscles a plan actually trains are returned, each with how it sits against the
    * target - under, in, or over - so a reader can see where a week is thin before they send it.
    */
+  /**
+   * The week as it is trained: the workouts taken in turn and round again, for as many sessions
+   * as the days answered. A plan can hold fewer workouts than days since 30 December 2026, when
+   * two that came out the same became one, and three sessions of two workouts are still three
+   * sessions' worth of sets - so every "a week" count is taken over this and not over the
+   * workouts. A plan without `sessions` (one started from scratch) is one session a workout.
+   */
+  function week(plan) {
+    var n = Math.max(plan.sessions || 0, plan.templates.length);
+    var out = [];
+    for (var w = 0; w < n && plan.templates.length; w++) out.push(plan.templates[w % plan.templates.length]);
+    return out;
+  }
+
   function volume(plan) {
     var by = {}, aimed = {};
-    // The week as it is trained: the workouts taken in turn and round again, for as many
-    // sessions as the days answered. A plan can hold fewer workouts than days since 30 December
-    // 2026, when two that came out the same became one, and three sessions of two workouts are
-    // still three sessions' worth of sets.
-    var n = Math.max(plan.sessions || 0, plan.templates.length);
-    var week = [];
-    for (var w = 0; w < n && plan.templates.length; w++) week.push(plan.templates[w % plan.templates.length]);
-    week.forEach(function (t) {
+    week(plan).forEach(function (t) {
       t.items.forEach(function (i) {
         var e = plan.lifts[i.exId];
         by[e.g] = (by[e.g] || 0) + i.sets;
@@ -634,13 +641,14 @@
   }
 
   var api = {
-    plan: plan, todayDay: todayDay, volume: volume, TARGETS: TARGETS,
+    plan: plan, todayDay: todayDay, volume: volume, week: week, TARGETS: TARGETS,
     SLOTS: SLOTS, TEMPLATES: TEMPLATES, SPLITS: SPLITS, CLASS: CLASS, LEVEL: LEVEL, EMPHASIS: EMPHASIS,
     TITLE: TITLE, MIN_SLOTS: MIN_SLOTS,
   };
   root.REGOL = root.REGOL || {};
   root.REGOL.plan = plan;
   root.REGOL.volume = volume;
+  root.REGOL.week = week;
   root.REGOL.planner = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : globalThis);

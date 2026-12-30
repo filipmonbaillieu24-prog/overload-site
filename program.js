@@ -523,7 +523,9 @@
     if (!ready) return { stats: [], line: 'Loading the lift library…', color: '#9AA093' };
     try {
       var pl = window.REGOL.plan(S.answers, S.lib);
-      var sets = pl.templates.reduce(function (a, t) { return a + t.items.reduce(function (b, i) { return b + i.sets; }, 0); }, 0);
+      // Over the week as it is trained, not over the workouts: two workouts for three days are
+      // three sessions of sets.
+      var sets = window.REGOL.week(pl).reduce(function (a, t) { return a + t.items.reduce(function (b, i) { return b + i.sets; }, 0); }, 0);
       var nl = Object.keys(pl.lifts).length;
       var longest = Math.max.apply(null, [0].concat(pl.templates.map(function (t) { return mins(t.items); })));
       var vol = window.REGOL.volume(pl).filter(function (x) { return x.state !== 'none'; });
@@ -1037,7 +1039,7 @@
 
   function viewEdit() {
     var P = S.prog, T = P.templates;
-    var allSets = T.reduce(function (a, t) { return a + t.items.reduce(function (b, i) { return b + i.sets; }, 0); }, 0);
+    var allSets = window.REGOL.week(S.prog).reduce(function (a, t) { return a + t.items.reduce(function (b, i) { return b + i.sets; }, 0); }, 0);
     var nLifts = Object.keys(P.lifts).filter(function (k) {
       return T.some(function (t) { return t.items.some(function (i) { return i.exId === k; }); });
     }).length;
