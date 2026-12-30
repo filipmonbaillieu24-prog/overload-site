@@ -218,6 +218,7 @@
 
   function exercise(exId, row, unit) {
     var e = { id: exId, name: row.n, group: row.g, equip: row.e, unit: unit, min: row.min, inc: row.inc };
+    if (row.ms) e.mains = row.ms;
     if (row.s) e.secondary = row.s;
     if (row.ps) e.perSide = true;
     if (row.l) e.load = row.l;
@@ -1131,7 +1132,7 @@
       }, [
         h('span', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px' }, [
           h('b', { style: 'font:600 15.5px/1.25 Barlow', text: r.n }),
-          h('span', { style: 'font:400 12.5px/1.3 Barlow;color:#9AA093', text: r.e + ' · ' + r.g + (r.s ? ', ' + r.s.join(', ') : '') }),
+          h('span', { style: 'font:400 12.5px/1.3 Barlow;color:#9AA093', text: r.e + ' · ' + [r.g].concat(r.ms || []).join(' + ') + (r.s ? ', ' + r.s.join(', ') : '') }),
         ]),
         h('span', { style: 'height:30px;padding:0 10px;border-radius:10px;background:' + (there ? '#1F2320' : '#D6FF3E') + ';color:' + (there ? '#9AA093' : '#0C0E0B') + ';display:flex;align-items:center;font:600 12px/1 Barlow;flex:none', text: there ? 'In workout' : 'Add' }),
       ]);

@@ -237,6 +237,8 @@
    */
   function T(title, areas, slots, extra) { return { title: title, areas: areas, slots: slots, extra: extra || [] }; }
   var FULL = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'];
+  /** A session that stays the lifts its template names: a first year's, which come back to be learnt. */
+  function same(t) { t.same = true; return t; }
   var TEMPLATES = {
     // One day a week: the six compounds and nothing else.
     one: T('Full body', FULL,
@@ -262,22 +264,24 @@
       [['hamcurl', 'I', 2, 3]]),
     // A first year: two sessions of five lifts, taken in turn, so the same few lifts come back
     // often enough to be learned. Every beginner routine read is built so.
-    begA: T('Full body', FULL,
+    begA: same(T('Full body', FULL,
       [['squat', 'N', 3, 4], ['hpress', 'N', 3, 4], ['row', 'N', 3, 4], ['hamcurl', 'I', 2, 3], ['core', 'I', 2, 3]],
-      [['triceps', 'I', 2, 3]]),
-    begB: T('Full body', FULL,
+      [['triceps', 'I', 2, 3]])),
+
+    begB: same(T('Full body', FULL,
       [['hinge', 'N', 3, 4], ['vpress', 'N', 3, 4], ['vpull', 'N', 3, 4], ['legpress', 'N', 2, 3], ['biceps', 'I', 2, 3]],
-      [['core', 'I', 2, 3]]),
+      [['core', 'I', 2, 3]])),
+
     upper: T('Upper', ['chest', 'back', 'shoulders', 'arms'],
       [['hpress', 'P', 4, 4], ['row', 'S', 3, 4], ['vpress', 'S', 3, 4], ['vpull', 'S', 3, 4], ['triceps', 'I', 2, 3], ['biceps', 'I', 2, 3]],
       [['sidedelt', 'I', 3, 3], ['reardelt', 'I', 3, 3]]),
-    // The leg days. The hinge is the lift for the back of the legs here, and the leg curl comes
-    // in when there is time for a seventh lift: counted the way the app counts - a half for
-    // every squat and split squat as well - a curl on top of the hinge put the hamstrings over
-    // their range on every week of four days and more (18.5 against 8 to 16, measured).
+    // The leg days: a hinge and a leg curl for the back of the legs, as the well-known routines
+    // have it. The curl was moved out for a few hours on 30 December 2026 because the card read
+    // the hamstrings high - which was the library paying them half a set for every squat, not the
+    // week training them. Read right, a leg day without the curl leaves them at 6 a week.
     lower: T('Lower', ['legs', 'core'],
-      [['squat', 'P', 4, 4], ['hinge', 'S', 3, 4], ['splitsquat', 'S', 3, 4], ['quadext', 'I', 2, 3], ['calves', 'I', 3, 3], ['core', 'I', 2, 3]],
-      [['hamcurl', 'I', 2, 3]]),
+      [['squat', 'P', 4, 4], ['hinge', 'S', 3, 4], ['splitsquat', 'S', 3, 4], ['hamcurl', 'I', 2, 3], ['calves', 'I', 3, 3], ['core', 'I', 2, 3]],
+      [['quadext', 'I', 2, 3]]),
     // The main lift changes between the two days of a kind: the bench opens Push A and the
     // overhead press Push B; a row opens Pull A and a pull-up or pulldown Pull B.
     // One lift for the triceps on Push and one for the biceps on Pull, at two sets: three presses
@@ -296,8 +300,8 @@
       [['vpull', 'S', 4, 4], ['row', 'S', 3, 4], ['vpull', 'S', 3, 4], ['reardelt', 'I', 3, 4], ['shrug', 'I', 2, 3], ['biceps', 'I', 2, 3]],
       [['biceps', 'I', 2, 3]]),
     legs: T('Legs', ['legs', 'core'],
-      [['squat', 'P', 4, 4], ['hinge', 'S', 3, 4], ['legpress', 'S', 3, 4], ['quadext', 'I', 2, 3], ['calves', 'I', 3, 3], ['core', 'I', 2, 3]],
-      [['hamcurl', 'I', 2, 3]]),
+      [['squat', 'P', 4, 4], ['hinge', 'S', 3, 4], ['legpress', 'S', 3, 4], ['hamcurl', 'I', 2, 3], ['calves', 'I', 3, 3], ['core', 'I', 2, 3]],
+      [['quadext', 'I', 2, 3]]),
   };
 
   var TITLE = {};
@@ -412,8 +416,12 @@
     week(plan).forEach(function (t) {
       t.items.forEach(function (i) {
         var e = plan.lifts[i.exId];
-        by[e.g] = (by[e.g] || 0) + i.sets;
-        aimed[e.g] = true;                       // something in the plan is for this muscle
+        // A full set for the muscle it is filed under and for every other main muscle the
+        // library names (`ms`), as the app counts a week.
+        [e.g].concat(e.ms || []).forEach(function (g) {
+          by[g] = (by[g] || 0) + i.sets;
+          aimed[g] = true;                       // something in the plan is for this muscle
+        });
         (e.s || []).forEach(function (g) { by[g] = (by[g] || 0) + i.sets * 0.5; });
       });
     });
@@ -425,10 +433,24 @@
       // them would be noise dressed as advice.
       return {
         group: g, sets: sets, lo: t && t[0], hi: t && t[1], aimed: !!aimed[g],
-        state: !t || !aimed[g] ? 'none' : sets < t[0] ? 'light' : sets > t[1] ? 'heavy' : 'on',
+        // A verdict only on the muscles the app's own card judges a week on: the front delts are
+        // named by every press and have a range, and no card calls a week heavy on them.
+        state: !t || !aimed[g] || !JUDGED[g] ? 'none' : sets < t[0] ? 'light' : sets > t[1] ? 'heavy' : 'on',
       };
     }).sort(function (a, b) { return b.sets - a.sets; });
   }
+
+  // The muscles a week is judged on: the app's `Planner.judged`.
+  var JUDGED = {};
+  ['Chest', 'Back', 'Lats', 'Shoulders', 'Side delts', 'Rear delts', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Abs']
+    .forEach(function (g) { JUDGED[g] = true; });
+
+  // The movements that are a lift of several joints: brought in as an extra, they come at three
+  // sets and can grow to four; everything else at two and three.
+  var COMPOUND = {};
+  ['squat', 'hpress', 'incline', 'vpress', 'row', 'vpull', 'hinge', 'legpress', 'splitsquat']
+    .forEach(function (k) { COMPOUND[k] = true; });
+  var EXTRA_LIFTS = 2;      // lifts a session may take beyond its template's rows
 
   var MIN_SLOTS = 3;        // two lifts is not a session, whatever the clock says
   var MIN_SETS = 2;
@@ -483,54 +505,46 @@
     var items = [];
     var sets = 0;
 
-    function take(s) {
+    /**
+     * The lift a row would be here, or null: not for this lifter, no time for it, or no kit.
+     * [quiet] for a row the template never promised: nothing is "left out" that was never in.
+     */
+    function offer(s, quiet) {
       var slot = SLOTS[s[0]];
-      // Before the clock, not after: an hour you asked for should go to the lifts you want, not
-      // sit as a hole where the ones you do not want would have been.
-      if (ctx.avoid[slot.area]) return;
-      // Less of this one: a set off each of its slots rather than one of them taken away.
+      if (ctx.avoid[slot.area]) return null;
+      // Less of this one: a set off each of its lifts rather than one of them taken away.
       var less = ctx.less[slot.area] ? 1 : 0;
       var n = Math.max(MIN_SETS, s[2] - less);
       var most = Math.max(n, s[3] - less);
-      if (items.length >= MIN_SLOTS && sets + n > ctx.cap) return;
+      if (items.length >= MIN_SLOTS && sets + n > ctx.cap) return null;
 
       var free = slot.picks.filter(function (c) {
         return ctx.kit[c[1]] && !usedHere[c[0] + '|' + c[1]] && ctx.byKey[c[0] + '|' + c[1]];
       });
-      if (!free.length) { ctx.skipped[slot.label] = true; return; }
-      // In the first year the vertical pull starts on what the kit has that is not a pull-up:
-      // the row opens on Pullups, and pull-ups for sets of eight are not a first workout. With
-      // nothing but a bar to hang from, pull-ups are still what there is. 30 December 2026.
+      if (!free.length) { if (!quiet) ctx.skipped[slot.label] = true; return null; }
+      // In the first year the vertical pull starts on what the kit has that is not a pull-up.
       if (s[0] === 'vpull' && ctx.first) {
         free = free.filter(function (c) { return c[1] !== 'Bodyweight'; })
           .concat(free.filter(function (c) { return c[1] === 'Bodyweight'; }));
       }
       var pick = free[Math.min(variant, free.length - 1)];
-      var k = pick[0] + '|' + pick[1];
-      usedHere[k] = true;
-      // Which prescription applies is only knowable once the kit has chosen the lift, and a
-      // first year does its main lifts at 8 to 12 whichever template it is in.
+      // A first year does its main lifts at 8 to 12, whichever template it is in.
       var clsKey = ctx.first && s[1] === 'P' ? 'N' : s[1];
       var cls = CLASS[clsKey];
       var range = pick[1] === 'Bodyweight' ? cls.bw : cls;
-      // Warm-ups are for the lift that opens the session and for a heavy one after it; three
-      // warm-up sets before a lateral raise is a joke at the lifter's expense.
       var heavy = clsKey === 'P' || clsKey === 'N';
+      // Warm-ups are for the lift that opens the session and for a heavy one after it.
       var warm = heavy ? (items.length === 0 ? 3 : 1) : (clsKey === 'S' && items.length === 0 ? 1 : 0);
-      items.push({
-        key: k, sets: n, most: most, lo: range.lo, hi: range.hi, rir: ctx.level.rir,
-        warm: warm, rest: cls.rest,
-      });
-      sets += n;
+      return {
+        key: pick[0] + '|' + pick[1], sets: n, most: most, lo: range.lo, hi: range.hi, rir: ctx.level.rir,
+        warm: warm, rest: cls.rest, held: !!less,
+      };
     }
-    function grow() {
-      var grew = true;
-      while (sets < ctx.cap && grew) {
-        grew = false;
-        for (var g = 0; g < items.length && sets < ctx.cap; g++) {
-          if (items[g].sets < items[g].most) { items[g].sets += 1; sets += 1; grew = true; }
-        }
-      }
+    function take(it) {
+      if (!it) return;
+      usedHere[it.key] = true;
+      items.push(it);
+      sets += it.sets;
     }
 
     // The three lifts every session has may not fit a very short one on their own sets: then
@@ -545,14 +559,134 @@
       }
     }
 
-    slotsFor(tpl, ctx.focus).forEach(take);
+    var rows = slotsFor(tpl, ctx.focus);
+    var waiting = [];                                  // rows the clock had no room for
+    rows.forEach(function (s) { var it = offer(s); if (it) take(it); else waiting.push(s); });
+    // A session is three lifts or it is not one. Where the lifter skips areas the rows alone may
+    // not come to three, and the template's extras make it up before anything is counted.
+    var own = tpl.extra.filter(function (s) {
+      if (items.length >= MIN_SLOTS) return true;
+      var it = offer(s);
+      if (it) take(it);
+      return !it;
+    });
     fit();
-    grow();
-    tpl.extra.forEach(take);
-    fit();
-    grow();
-    items.forEach(function (it) { delete it.most; });
-    return items;
+    // WHAT CAN STILL COME IN, when the week has time over and a muscle is short: the rows that
+    // did not fit, the template's own extras, and then one lift for any other movement of the
+    // areas this session trains - a leg extension on a leg day, a rear-delt raise on an upper
+    // day. Two at most beyond the rows, so that a long session is not ten small lifts.
+    var extra = waiting.concat(own).map(function (s) { return { row: s, quiet: false }; });
+    // Not in a first year's own sessions: those are the same five lifts, so that they are learnt.
+    if (!tpl.same) Object.keys(SLOTS).forEach(function (k) {
+      if (tpl.areas.indexOf(SLOTS[k].area) < 0) return;
+      if (rows.concat(tpl.extra).some(function (s) { return s[0] === k; })) return;
+      extra.push({ row: COMPOUND[k] ? [k, 'S', 3, 4] : [k, 'I', 2, 3], quiet: true });
+    });
+    var added = 0;
+    return {
+      items: items,
+      room: function () { return ctx.cap - sets; },
+      /** One more or one fewer set on a lift that is in. */
+      set: function (it, by) { it.sets += by; sets += by; },
+      /** The template's extra lifts that could still come in, each as the lift it would be. */
+      offers: function () {
+        var out = [];
+        if (added >= EXTRA_LIFTS) return out;
+        extra.forEach(function (x) { var it = offer(x.row, x.quiet); if (it) out.push({ x: x, it: it }); });
+        return out;
+      },
+      add: function (o) { take(o.it); extra.splice(extra.indexOf(o.x), 1); added += 1; },
+    };
+  }
+
+  /**
+   * THE SETS FOLLOW THE MUSCLE (30 December 2026, Filip: "sets laten volgen wat de spier nodig
+   * heeft"). Each session is built at its own row's sets; what the clock leaves after that is
+   * handed out over the WEEK, a set at a time:
+   *
+   *   - to the lift whose muscle stands lowest against the bottom of its range;
+   *   - never to a lift that would push a muscle the week is judged on past the top of its range;
+   *   - more sets before more lifts: a new lift comes in only when no lift that is in can take a
+   *     set, two at most, for a movement of the areas the session trains;
+   *   - and before any of that, a muscle that the rows alone put over its range gives sets back,
+   *     one from the last lift that trains it, never from the lift that opens the session.
+   *
+   * It counts as the app's card counts: a full set for every main muscle a lift names, half for
+   * each of the others, over the week as it is trained ([weights]). In half sets, so that nothing
+   * here is a fraction and the Kotlin twin cannot round differently.
+   */
+  function balance(builds, weights, ctx) {
+    var have = {};
+    function reach(key) {
+      var r = ctx.byKey[key];
+      return { full: [r.g].concat(r.ms || []), half: r.s || [] };
+    }
+    function count(key, sets, w) {
+      var m = reach(key);
+      m.full.forEach(function (g) { have[g] = (have[g] || 0) + 2 * sets * w; });
+      m.half.forEach(function (g) { have[g] = (have[g] || 0) + sets * w; });
+    }
+    builds.forEach(function (b, t) { b.items.forEach(function (it) { count(it.key, it.sets, weights[t]); }); });
+    function low(g) { return TARGETS[g] ? 2 * TARGETS[g][0] : 0; }
+    function high(g) { return TARGETS[g] ? 2 * TARGETS[g][1] : Infinity; }
+
+    // 1. What the rows alone put over its range comes down: the last lift that trains it gives a
+    //    set back. Never the lift that opens the session, never below two sets, and never so
+    //    that a muscle the week is judged on falls under its own range.
+    for (var guard = 0; guard < 400; guard++) {
+      var cut = null;
+      for (var t = builds.length - 1; t >= 0 && !cut; t--) {
+        var w = weights[t];
+        if (!w) continue;
+        for (var i = builds[t].items.length - 1; i >= 1 && !cut; i--) {
+          var it = builds[t].items[i];
+          if (it.sets <= MIN_SETS) continue;
+          var m = reach(it.key);
+          var over = m.full.some(function (g) { return JUDGED[g] && (have[g] || 0) > high(g); });
+          var safe = m.full.every(function (g) { return !JUDGED[g] || (have[g] || 0) - 2 * w >= low(g); });
+          if (over && safe) cut = { t: t, it: it };
+        }
+      }
+      if (!cut) break;
+      builds[cut.t].set(cut.it, -1);
+      count(cut.it.key, -1, weights[cut.t]);
+    }
+
+    // 2. What the clock leaves goes where a muscle stands lowest.
+    for (guard = 0; guard < 400; guard++) {
+      var best = null, bestNew = null;
+      builds.forEach(function (b, t) {
+        var w = weights[t];
+        if (!w) return;
+        function weigh(it, sets, fresh, o) {
+          if (b.room() < sets) return;
+          var m = reach(it.key);
+          var fits = m.full.every(function (g) { return !JUDGED[g] || (have[g] || 0) + 2 * sets * w <= high(g); }) &&
+            m.half.every(function (g) { return !JUDGED[g] || (have[g] || 0) + sets * w <= high(g); });
+          if (!fits) return;
+          // The lowest of the main muscles the week is judged on, as have / low: compared across
+          // lifts without dividing. A lift for a muscle the card passes no verdict on - a shrug,
+          // a wrist curl - is not what spare time is for.
+          var g0 = null;
+          m.full.forEach(function (g) {
+            if (!JUDGED[g]) return;
+            if (g0 === null || (have[g] || 0) * low(g0) < (have[g0] || 0) * low(g)) g0 = g;
+          });
+          if (g0 === null) return;
+          var c = { t: t, it: it, o: o, sets: sets, fresh: fresh, n: have[g0] || 0, d: low(g0) };
+          // More sets before more lifts: a new lift is weighed only against other new lifts,
+          // and is taken only in a round where no lift that is in could take a set.
+          var now = fresh ? bestNew : best;
+          if (!now || c.n * now.d < now.n * c.d) { if (fresh) bestNew = c; else best = c; }
+        }
+        b.items.forEach(function (it) { if (it.sets < it.most && !it.held) weigh(it, 1, false, null); });
+        b.offers().forEach(function (o) { if (!o.it.held) weigh(o.it, o.it.sets, true, o); });
+      });
+      if (!best) best = bestNew;
+      if (!best) break;
+      if (best.fresh) { builds[best.t].add(best.o); count(best.it.key, best.it.sets, weights[best.t]); }
+      else { builds[best.t].set(best.it, 1); count(best.it.key, 1, weights[best.t]); }
+    }
   }
 
   function plan(answers, library) {
@@ -587,7 +721,7 @@
     // the variant - the same slots are filled either way - so one build per template answers it.
     var keys = [];
     split.forEach(function (d) { if (keys.indexOf(d[0]) < 0) keys.push(d[0]); });
-    var viable = keys.filter(function (k) { return buildOne(k, 0, ctx).length >= MIN_SLOTS; });
+    var viable = keys.filter(function (k) { return buildOne(k, 0, ctx).items.length >= MIN_SLOTS; });
     // By name, and only a name no day is left to carry: three full-body sessions are three
     // templates under one name, and one of them going is not "no Full body".
     var dropped = [];
@@ -627,8 +761,48 @@
     var exOf = {};                                   // name|equip -> exercise id, shared program-wide
     ctx.skipped = {};                                // the trial builds have had their say
 
-    picked.forEach(function (d, i) {
-      var items = buildOne(d[0], d[1], ctx).map(function (it) {
+    var builds = picked.map(function (d) { return buildOne(d[0], d[1], ctx); });
+
+    // A whole round that repeats an earlier one is one round. With one kind of equipment a second
+    // Upper is the first Upper under another letter; the week then goes round the rounds that
+    // differ. Asked of the sessions at their rows' own sets, before the week's sets are handed
+    // out, so that two days that are the same lifts stay the same day.
+    var kinds = picked.map(function (d) { return TITLE[d[0]]; });
+    var cycle = kinds.filter(function (k, i) { return kinds.indexOf(k) === i; }).length;
+    var clean = kinds.length % cycle === 0 && kinds.every(function (k, i) { return k === kinds[i % cycle]; });
+    var body = builds.map(function (b) {
+      return JSON.stringify(b.items.map(function (it) { return [it.key, it.sets, it.lo, it.hi, it.warm, it.rest]; }));
+    });
+    var keep = [];
+    if (clean) {
+      var roundsKept = [];
+      for (var q = 0; q < kinds.length; q += cycle) {
+        var round = body.slice(q, q + cycle).join('|');
+        if (roundsKept.indexOf(round) >= 0) continue;
+        roundsKept.push(round);
+        for (var w = q; w < q + cycle; w++) keep.push(w);
+      }
+    } else {
+      body.forEach(function (b, i) { keep.push(i); });
+    }
+    if (keep.length < builds.length) {
+      var left = {}, seen = {};
+      keep.forEach(function (i) { left[kinds[i]] = (left[kinds[i]] || 0) + 1; });
+      names = keep.map(function (i) {
+        var k = kinds[i];
+        seen[k] = (seen[k] || 0) + 1;
+        return left[k] === 1 ? k : k + ' ' + String.fromCharCode(64 + seen[k]);
+      });
+      builds = keep.map(function (i) { return builds[i]; });
+    }
+
+    // How often each workout comes round in a week of the days answered.
+    var weights = builds.map(function () { return 0; });
+    for (var s = 0; s < days && builds.length; s++) weights[s % builds.length] += 1;
+    balance(builds, weights, ctx);
+
+    builds.forEach(function (b, i) {
+      var items = b.items.map(function (it) {
         if (!exOf[it.key]) {
           out.seq += 1;
           exOf[it.key] = 'x' + out.seq;
@@ -643,42 +817,6 @@
       out.templates.push({ id: 't' + out.seq, name: names[i], items: items });
     });
 
-    // A ROUND THAT CAME OUT THE SAME AS AN EARLIER ONE IS NOT KEPT. The second Upper differs from
-    // the first by taking the next lift the kit allows for each movement, and a kit with one lift
-    // a movement has no next: with only a barbell Upper B and Lower B were Upper A and Lower A
-    // again under two more names. A round is one pass over the split's kinds of day (two for
-    // upper / lower, three for push / pull / legs, one for full body), and only a whole round
-    // goes, so the rotation stays what it was and the week goes round the rounds that differ.
-    // One day of a round being the same and the other not is left as it is: taking only that day
-    // out would train it half as often. 30 December 2026.
-    var kinds = picked.map(function (d) { return TITLE[d[0]]; });
-    var cycle = kinds.filter(function (k, i) { return kinds.indexOf(k) === i; }).length;
-    var clean = kinds.length % cycle === 0 && kinds.every(function (k, i) { return k === kinds[i % cycle]; });
-    var body = out.templates.map(function (t) { return JSON.stringify(t.items); });
-    var keep = [];
-    if (clean) {
-      var roundsKept = [];
-      for (var q = 0; q < kinds.length; q += cycle) {
-        var round = body.slice(q, q + cycle).join('|');
-        if (roundsKept.indexOf(round) >= 0) continue;
-        roundsKept.push(round);
-        for (var w = q; w < q + cycle; w++) keep.push(w);
-      }
-    } else {
-      body.forEach(function (b, i) { keep.push(i); });
-    }
-    if (keep.length < out.templates.length) {
-      var left = {}, seen = {};
-      keep.forEach(function (i) { left[kinds[i]] = (left[kinds[i]] || 0) + 1; });
-      out.templates = keep.map(function (i) {
-        var t = out.templates[i], k = kinds[i];
-        seen[k] = (seen[k] || 0) + 1;
-        t.name = left[k] === 1 ? k : k + ' ' + String.fromCharCode(64 + seen[k]);
-        return t;
-      });
-    }
-
-    // The name has to describe what came out, not what was asked for.
     if (dropped.length) {
       var base = [];
       out.templates.forEach(function (t) {
